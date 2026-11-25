@@ -18,10 +18,16 @@
   // Launching ad-free: there's no real AdMob account/ad-unit IDs yet, and
   // shipping Google's public TEST ad IDs to real Play Store users isn't
   // allowed by AdMob policy (test ads are for the developer's own test
-  // devices only). The integration below is otherwise complete — flip this
-  // back to true once TEST_IDS is replaced with real IDs from
-  // https://admob.google.com (see NATIVE_APP_README.md) to re-enable ads in
-  // a future update.
+  // devices only).
+  //
+  // The @capacitor-community/admob plugin is also UNINSTALLED for the v1
+  // store release: merely having it linked made the built AAB declare
+  // com.google.android.gms.permission.AD_ID plus three ACCESS_ADSERVICES_*
+  // permissions, which would force an "app collects the advertising ID"
+  // answer in Play's Data safety form for an app that collects nothing.
+  // The code below is complete but dormant — plugin() returns undefined
+  // now, so every entry point no-ops. To re-enable ads in a future update,
+  // see the "Reklamy" section of NATIVE_APP_README.md.
   var ADS_ENABLED = false;
 
   var TEST_IDS = {
