@@ -26,4 +26,4 @@ Android/iOS buildu (Capacitor) — viz
 ### Kam hlásit bugy
 
 Bugy a návrhy na vylepšení hlas prosím přes
-[GitHub Issues tohoto repozitáře](../../issues).
+[GitHub Issues tohoto repozitáře](https://github.com/hrabto1/Hexabox/issues).
