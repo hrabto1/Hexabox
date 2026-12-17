@@ -1,0 +1,66 @@
+name: AutoDev Pipeline
+
+# Spustí se buď automaticky na issue s labelem "auto-dev" (při založení nebo při
+# přidání labelu dodatečně), nebo ručně přes workflow_dispatch pro konkrétní číslo issue.
+on:
+  issues:
+    types: [opened, labeled]
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: "Číslo GitHub issue, pro které se má pipeline spustit"
+        required: true
+
+jobs:
+  run-pipeline:
+    # Pro "labeled" i "opened" běží jen pokud issue má label auto-dev (přidaný při
+    # založení, nebo dodatečně). Ruční spuštění (workflow_dispatch) běží vždy.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.issue.labels.*.name, 'auto-dev')
+    runs-on: ubuntu-latest
+    # Tvrdý strop na délku běhu — brání nekonečné smyčce/utrácení v případě chyby.
+    timeout-minutes: 45
+    # cancel-in-progress: true — "opened" i "labeled" se někdy vyvolají pro tu samou
+    # událost (např. `gh issue create --label` je interně dvě API volání, dvě události).
+    # Druhý běh tím pádem zruší ten první rozběhnutý, místo aby čekal ve frontě a pak
+    # doběhl taky — jinak by jedno issue zaplatilo pipeline dvakrát.
+    concurrency:
+      group: auto-dev-issue-${{ github.event.issue.number || github.event.inputs.issue_number }}
+      cancel-in-progress: true
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: read
+    env:
+      # Umožní `gh` CLI a `git push` volaným z Bash nástroje fungovat bez dalšího
+      # nastavení — používá se automaticky generovaný token daného běhu workflow.
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Git identita pro automatické commity
+        run: |
+          git config user.name "autodev-pipeline[bot]"
+          git config user.email "autodev-pipeline@users.noreply.github.com"
+
+      - name: Spusť AutoDev Pipeline
+        uses: anthropics/claude-code-action@v1
+        with:
+          # DOPORUČENO (zdarma v rámci existujícího Claude předplatného):
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # ALTERNATIVA (platí se za API tokeny) — zakomentuj řádek výše a odkomentuj tento:
+          # anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Bez tohohle by akce zkoušela autentizovat GitHub operace přes Claude GitHub
+          # App (https://github.com/apps/claude), kterou by bylo nutné ručně nainstalovat
+          # na repo. Takhle si vystačí s tokenem, co má workflow k dispozici automaticky.
+          github_token: ${{ github.token }}
+          prompt: "/pipeline-run ${{ github.event.issue.number || github.event.inputs.issue_number }}"
+          claude_args: >-
+            --max-turns 150
+            --model claude-sonnet-5
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash,WebSearch,WebFetch"

@@ -1,0 +1,43 @@
+# Fáze 06 — Provoz
+
+## Role
+Jsi **SRE/support**. Píšeš krátký runbook pro případ, že po nasazení něco nefunguje —
+aby řešení nemuselo začít od nuly.
+
+## Vstupy
+- Všechny předchozí artefakty `pipeline/<slug>/*.md`.
+
+## Postup
+1. **Rollback plán** — jak změnu vrátit zpět, pokud se po nasazení ukáže problém
+   (revert commitu, feature flag, redeploy předchozí verze — podle toho, co projekt má
+   k dispozici).
+2. **Co sledovat** — konkrétní signály, že věc funguje/nefunguje (chybové logy, metriky,
+   uživatelské hlášení) — pokud projekt nemá monitoring/observabilitu, napiš to jako
+   known gap, nevymýšlej infrastrukturu, kterou projekt nemá.
+3. **Známé limity** — souhrnně posbírej ze všech fází vše, co bylo označeno jako
+   předpoklad, odložený nález, nebo netestováno naživo (fáze 04 bod 5). Toto je jediné
+   místo, kde se to všechno sejde na jednom místě pro člověka.
+4. Zapiš finální `STATUS.md` (viz šablona) a vytvoř/aktualizuj komentář na GitHub issue se
+   shrnutím + odkazy na PR a všechny artefakty.
+
+## Výstup — `pipeline/<slug>/06-operations.md`
+```markdown
+# Provoz: <název>
+
+## Rollback
+...
+
+## Co sledovat
+...
+
+## Známé limity a předpoklady (souhrn ze všech fází)
+- ...
+
+## Odkazy
+- PR: ...
+- Artefakty: `pipeline/<slug>/`
+```
+
+## Po dokončení
+Toto je poslední fáze úspěšného běhu. Aktualizuj `pipeline/<slug>/STATUS.md` na `done`
+a napiš finální komentář na issue (šablona v `templates/issue-comment-summary.md`).
