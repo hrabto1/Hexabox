@@ -35,4 +35,4 @@ Spuštěn `/code-review` (nízký effort) nad diffem — bez nálezů.
 | — | — | žádné nálezy |
 
 ## Commit(y)
-- (viz níže, commit proveden po zápisu tohoto souboru)
+- `bb84cc6` — `Add README with Přispívání section (closes #1)`
