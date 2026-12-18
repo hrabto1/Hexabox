@@ -76,6 +76,11 @@ to nález k zapsání (a případně bráně níže), ne vzor k napodobení.
 
 ## Požadavky na člověka (pokud nějaké)
 - ...
+
+## Navrhovaná úprava frameworku (pokud nějaká)
+...(pravidlo pro sebezlepšování: jen obecně platné poznatky, commitnuté na pracovní
+větev, nikdy oslabení brány/limitu — podrobné zdůvodnění v CLAUDE.md frameworku
+`hrabto1/auto-dev-pipeline`, pokud je v tomto repu po ruce)
 ```
 
 ## Brána

@@ -50,6 +50,11 @@ jedním kliknutím pustit do produkce — ale **produkci samo nikdy nespouští�
 
 ## Co sledovat po mergi
 - [ ] ...
+
+## Navrhovaná úprava frameworku (pokud nějaká)
+...(pravidlo pro sebezlepšování: jen obecně platné poznatky, commitnuté na pracovní
+větev, nikdy oslabení brány/limitu — podrobné zdůvodnění v CLAUDE.md frameworku
+`hrabto1/auto-dev-pipeline`, pokud je v tomto repu po ruce)
 ```
 
 ## Brána

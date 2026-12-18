@@ -17,7 +17,13 @@ aby řešení nemuselo začít od nuly.
 3. **Známé limity** — souhrnně posbírej ze všech fází vše, co bylo označeno jako
    předpoklad, odložený nález, nebo netestováno naživo (fáze 04 bod 5). Toto je jediné
    místo, kde se to všechno sejde na jednom místě pro člověka.
-4. Zapiš finální `STATUS.md` (viz šablona). Samotnou úpravu živého stavového komentáře
+4. **Navrhované úpravy frameworku** — pokud některá předchozí fáze upravila svůj
+   `docs/phases/0N-*.md` (pravidlo pro sebezlepšování je popsáno u výstupu každé fáze;
+   podrobné zdůvodnění v CLAUDE.md frameworku `hrabto1/auto-dev-pipeline`, pokud je v
+   tomto repu po ruce), sesbírej tyhle zmínky ze všech fází do jednoho přehledu zde —
+   recenzent PR tak nemusí procházet šest různých reportů, aby zjistil, že diff
+   obsahuje i změnu frameworku.
+5. Zapiš finální `STATUS.md` (viz šablona). Samotnou úpravu živého stavového komentáře
    na issue (shrnutí + odkazy na PR a artefakty) dělá orchestrátor `/pipeline-run`
    krok 6 — needituj ho duplicitně odsud.
 
@@ -32,6 +38,9 @@ aby řešení nemuselo začít od nuly.
 ...
 
 ## Známé limity a předpoklady (souhrn ze všech fází)
+- ...
+
+## Navrhované úpravy frameworku (souhrn ze všech fází, pokud nějaké)
 - ...
 
 ## Odkazy

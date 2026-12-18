@@ -70,6 +70,11 @@ v kód. Pak sám provedeš code review vlastní práce, než ji pošleš dál do
 
 ## Commit(y)
 - `<hash>` — `<message>`
+
+## Navrhovaná úprava frameworku (pokud nějaká)
+...(pravidlo pro sebezlepšování: jen obecně platné poznatky, commitnuté na pracovní
+větev, nikdy oslabení brány/limitu — podrobné zdůvodnění v CLAUDE.md frameworku
+`hrabto1/auto-dev-pipeline`, pokud je v tomto repu po ruce)
 ```
 
 ## Brána

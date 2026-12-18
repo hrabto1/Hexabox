@@ -36,8 +36,12 @@ jobs:
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     # Tvrdý strop na délku běhu — brání nekonečné smyčce/utrácení v případě chyby.
-    # 60 min dává prostor i hůře odhadnutelným 300 tahům níže (empiricky ~7-8s/tah).
-    timeout-minutes: 60
+    # Zvednuto z 60 na 90: orchestrátor teď deleguje každou fázi na nového sub-agenta
+    # (viz pipeline-run/SKILL.md), a ten "studený start" (znovu si přečíst artefakty a
+    # docs/phases/0N-*.md namísto pokračování v již načteném kontextu) stojí navíc tahy
+    # i čas na fázi oproti předchozímu jednoagentovému běhu. Odhad bez reálných dat z
+    # tohoto nového režimu — ověřit na prvním skutečném běhu a podle toho doladit.
+    timeout-minutes: 90
     # cancel-in-progress: true — "opened" i "labeled" se někdy vyvolají pro tu samou
     # událost (např. `gh issue create --label` je interně dvě API volání, dvě události).
     # Druhý běh tím pádem zruší ten první rozběhnutý, místo aby čekal ve frontě a pak
@@ -83,12 +87,19 @@ jobs:
           # velikost úkolu (i menší "remake" dotáhlo 5 z 6 fází a došly mu tahy těsně
           # před koncem). Díky watchdogu + průběžnému commit+push už takový pád
           # neznamená ztrátu práce, ale pořád to znamená zbytečný retry navíc pro
-          # prakticky každý netriviální úkol. 300 by mělo stačit na jeden běh pro
-          # většinu úkolů (empiricky ~7-8s/tah, tj. cca 35-40 min, pod stropem výše).
+          # prakticky každý netriviální úkol.
+          # 450 (zvednuto z 300): tahy sub-agentů z jednotlivých fází se počítají do
+          # STEJNÉHO --max-turns rozpočtu jako tahy orchestrátora (sdílený rozpočet, ne
+          # šest samostatných) -- a každá fáze teď běží jako čerstvý sub-agent bez
+          # kontextu předchozích fází, takže si musí znovu přečíst relevantní artefakty
+          # namísto pokračování v tom, co už má v kontextu. Číslo je odhad bez reálných
+          # dat z tohoto nového režimu -- ověřit na prvním skutečném běhu a doladit.
+          # Task je potřeba explicitně v allowedTools, protože jde o striktní seznam
+          # (bez něj by sub-agenti z pipeline-run/SKILL.md nešli vůbec spustit).
           claude_args: >-
-            --max-turns 300
+            --max-turns 450
             --model claude-sonnet-5
-            --allowedTools "Read,Write,Edit,Glob,Grep,Bash,WebSearch,WebFetch"
+            --allowedTools "Read,Write,Edit,Glob,Grep,Bash,WebSearch,WebFetch,Task"
 
   # Záchranná síť pro případ, že run-pipeline zemře způsobem, který jeho vlastní
   # (promptová) logika úklidu nemůže zachytit -- vyčerpání --max-turns, tvrdý

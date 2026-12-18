@@ -53,6 +53,11 @@ je najít důvody, proč by to NEMĚLO projít, ne potvrdit, že je vše v poř�
 
 ## Verdikt
 PASS / PASS s výhradami / FAIL — zdůvodnění
+
+## Navrhovaná úprava frameworku (pokud nějaká)
+...(pravidlo pro sebezlepšování: jen obecně platné poznatky, commitnuté na pracovní
+větev, nikdy oslabení brány/limitu — podrobné zdůvodnění v CLAUDE.md frameworku
+`hrabto1/auto-dev-pipeline`, pokud je v tomto repu po ruce)
 ```
 
 ## Brána

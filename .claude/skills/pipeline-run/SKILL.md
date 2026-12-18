@@ -7,6 +7,17 @@ description: Spustí celou AutoDev Pipeline (fáze 1-6) pro dané GitHub issue n
 
 Argument: číslo/URL GitHub issue, nebo volný text požadavku.
 
+## Proč samostatná agent-instance na fázi
+Každou fázi (01–06) provádí **čerstvý, izolovaný sub-agent** (nástroj Task), ne tento
+orchestrátor sám pokračující ve svém vlastním kontextu. Sub-agent nezná nic o tom, jak
+vznikly předchozí fáze — jediný "plán", který dostane, jsou existující artefakty
+`pipeline/<slug>/*.md` a dokument `docs/phases/0N-*.md` popisující jeho roli. To dělá
+některé role (např. "nezávislý tester" ve fázi 04) skutečně nezávislé, ne jen
+předstírané v rámci jedné dlouhé konverzace, a brání kontextu jedné fáze "prosakovat" do
+rozhodování další. Orchestrátor sám dělá jen to, co mezi fázemi musí zůstat jednotné a
+na čem závisí možnost bezpečně navázat po pádu: git commit/push, kontrolu brány, úpravu
+stavového komentáře a labelů.
+
 ## Postup
 1. Proveď inicializaci jako v `/pipeline-plan` krok 1 (zjisti/vytvoř slug a
    `pipeline/<slug>/00-request.md`, `STATUS.md`). Pokud větev `auto-dev/issue-<n>`
@@ -43,29 +54,56 @@ Argument: číslo/URL GitHub issue, nebo volný text požadavku.
    předchozí zástava skutečná brána (`auto-dev:needs-human`), u které se od poslední
    zprávy na issue nic nezměnilo (nový komentář/rozhodnutí), zastav se znovu hned na
    stejném místě místo postupu dál — teprve nová informace na issue je důvod pokračovat.
-4. Postupně proveď kroky fází **přesně v tomto pořadí** (přeskoč fáze, u kterých krok 3
-   rozhodl, že se mají znovu použít beze změny), podle odpovídajících dokumentů. **Po
-   KAŽDÉ fázi (ne jen po fázi 03) hned, jak je její artefakt hotový:**
-   1. commitni ten artefakt (+ aktualizované `STATUS.md`, + u fáze 03 i samotný kód a
-      testy, jak popisuje `03-implementation.md`) na `auto-dev/issue-<n>` **a hned ho i
-      pushni** (`git push` / nastavení upstreamu při prvním pushi té větve) — nečekej s
-      pushem až na fázi 05. Důvod: pracovní adresář runneru zmizí, jakmile běh skončí
-      jakkoliv (brána, chyba, vyčerpání limitu tahů agenta) — co není commitnuté A
-      pushnuté, je ztracené, a "navazování na předchozí běh" z kroku 3 pak nemá z čeho
-      navázat, i kdyby `STATUS.md`/stavový komentář tvrdily, že fáze je hotová.
-   2. teprve pak uprav stavový komentář z kroku 2: tuto fázi na ✅ hotovo, další na
-      🔄 běží (pokud nějaká následuje), s jednou větou do "Právě se zpracovává".
-   Pořadí fází:
+4. Pro **každou fázi** od bodu, kde se pokračuje (krok 3), **v tomto pořadí** (přeskoč
+   fáze, u kterých krok 3 rozhodl, že se mají znovu použít beze změny):
    1. `docs/phases/01-planning.md` → `01-plan.md`
    2. `docs/phases/02-architecture.md` → `02-architecture.md`
    3. `docs/phases/03-implementation.md` → `03-implementation.md` (+ samotný kód a testy)
    4. `docs/phases/04-testing.md` → `04-test-report.md`
    5. `docs/phases/05-deployment.md` → `05-deployment.md` (+ otevření PR — větev je už
       pushnutá průběžně, žádný speciální push navíc tu není potřeba)
-   6. `docs/phases/06-operations.md` → `06-operations.md` (+ finální úprava stavového
-      komentáře, viz krok 6)
-5. **Po každé fázi zkontroluj bránu (gate)** definovanou v příslušném `docs/phases/0N-*.md`.
-   Pokud nastala:
+   6. `docs/phases/06-operations.md` → `06-operations.md`
+
+   **Nespouštěj fázi sám — deleguj ji na nového sub-agenta** (nástroj Task,
+   `subagent_type` obecný/general-purpose; nevytvářej ani nepoužívej žádný vlastní
+   soubor v `.claude/agents/` pro tohle — zdroj pravdy o roli zůstává jen
+   `docs/phases/0N-*.md`, viz rationale výše). Pro fázi N:
+   a. **Slož prompt pro sub-agenta**, který obsahuje:
+      - instrukci přečíst si a do písmene se řídit `docs/phases/0N-*.md` (role, postup,
+        přesný formát výstupu, brána),
+      - seznam vstupních artefaktů, které má k dispozici (existující "plán" předaný
+        předchozími fázemi) — cesty k `pipeline/<slug>/00-request.md` až
+        `0(N-1)-*.md`, podle toho, co daná fáze podle svého dokumentu vyžaduje,
+      - větev, na které se pracuje (`auto-dev/issue-<n>`, už vytvořená a přepnutá),
+      - že má zapsat svůj výstup přesně do `pipeline/<slug>/0N-*.md` v předepsaném
+        formátu a aktualizovat pole `fáze`/`stav` v `pipeline/<slug>/STATUS.md`,
+      - že **git commit/push, úpravu stavového komentáře a GitHub labelů dělá až
+        orchestrátor po jeho skončení** — sub-agent sám commitovat/pushovat nemá,
+      - že pokud při práci skutečně narazí na obecně platnou (ne jen pro tento repo
+        specifickou) mezeru/chybu ve **svém vlastním** `docs/phases/0N-*.md`, smí ho
+        rovnou opravit — commitne se spolu se zbytkem fáze v bodě d níže, nikdy přímo
+        do `main`/`master`, a nikdy tím nezměkčí/neodstraní bránu ani bezpečnostní
+        limit (pravidla jsou kompletní už tady; podrobné zdůvodnění navíc v CLAUDE.md
+        frameworku `hrabto1/auto-dev-pipeline`, sekce "Sebezlepšování fází", pokud je
+        v tomto repu po ruce — v jiných instalacích nemusí existovat),
+      - stručné shrnutí, co má sub-agent orchestrátorovi na konci vrátit (zapsal
+        výstup?, nastala brána — ano/ne, jaká?, upravoval svůj `docs/phases/0N-*.md`?).
+   b. Spusť sub-agenta a počkej na jeho dokončení.
+   c. **Nedůvěřuj jen slovnímu shrnutí sub-agenta** — po jeho skončení si sám přečti
+      `pipeline/<slug>/STATUS.md` (a případně `0N-*.md`), abys zjistil skutečný stav
+      (stejná zásada jako jinde v této pipeline: ověřuj skutečný obsah, ne jen že něco
+      proběhlo bez chyby).
+   d. **Hned teď, ne až na konci všech fází:** commitni nový/upravený artefakt (+
+      `STATUS.md`, + u fáze 03 i kód a testy) na `auto-dev/issue-<n>` a **rovnou ho i
+      pushni** (`git push` / nastavení upstreamu při prvním pushi větve) — nečekej s
+      pushem na fázi 05. Důvod beze změny oproti dřívějšku: pracovní adresář zmizí,
+      jakmile běh skončí jakkoliv, a "navazování na předchozí běh" z kroku 3 pak nemá z
+      čeho navázat.
+   e. Uprav stavový komentář z kroku 2: tuto fázi na ✅ hotovo, další na 🔄 běží (pokud
+      nějaká následuje), s jednou větou do "Právě se zpracovává".
+   f. Pokud krok 4c zjistil bránu, postupuj podle kroku 5 a **nespouštěj sub-agenta pro
+      další fázi**. Jinak pokračuj sub-agentem pro další fázi v pořadí.
+5. **Když krok 4c zjistí bránu** definovanou v příslušném `docs/phases/0N-*.md`:
    - zastav další postup (nevolej další fázi),
    - nastav `pipeline/<slug>/STATUS.md` na `stav: blocked` s konkrétním důvodem,
    - **odeber label `auto-dev:in-progress`** (`gh issue edit <n> --remove-label auto-dev:in-progress`),
@@ -85,8 +123,10 @@ Argument: číslo/URL GitHub issue, nebo volný text požadavku.
    po review PR), to už mimo scope automatického běhu — issue zůstává zavřené, dokud ho
    člověk sám znovu neotevře.
 7. Pokud v libovolné fázi dojde k neočekávané chybě nástroje/prostředí (ne gate, ale
-   skutečná výjimka — např. git push selže, chybí oprávnění), **neopakuj to do nekonečna**
-   (max 2 další pokusy po prvním selhání) — pak **odeber label `auto-dev:in-progress`**,
+   skutečná výjimka — např. git push selže, chybí oprávnění, nebo sub-agent z kroku 4
+   spadne/selže bez použitelného výstupu), **neopakuj to do nekonečna** (max 2 další
+   pokusy po prvním selhání, ať jde o nové spuštění stejného sub-agenta nebo o opravu
+   prostředí a pokračování) — pak **odeber label `auto-dev:in-progress`**,
    nastav `STATUS.md` na `stav: blocked`, label `auto-dev:failed` (vytvoř, pokud chybí:
    `gh label create auto-dev:failed --color B60205`), a **uprav stavový komentář**:
    aktuální fázi na ❌ chyba, s chybovou hláškou a číslem pokusu.

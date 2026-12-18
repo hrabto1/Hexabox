@@ -53,6 +53,11 @@ další fáze. Nekódíš, nenavrhuješ API ani UI do detailu — to je práce f
 
 ## Velikost
 S/M/L/XL — zdůvodnění
+
+## Navrhovaná úprava frameworku (pokud nějaká)
+...(pravidlo pro sebezlepšování: jen obecně platné poznatky, commitnuté na pracovní
+větev, nikdy oslabení brány/limitu — podrobné zdůvodnění v CLAUDE.md frameworku
+`hrabto1/auto-dev-pipeline`, pokud je v tomto repu po ruce)
 ```
 
 ## Brána (kdy zastavit celou pipeline)
