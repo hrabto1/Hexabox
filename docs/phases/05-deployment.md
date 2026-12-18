@@ -14,7 +14,9 @@ jedním kliknutím pustit do produkce — ale **produkci samo nikdy nespouští�
    Expo/mobilní appku, serverless, kontejner…). Pokud repo žádnou deployment konfiguraci
    nemá, nenavrhuj kompletní cloud infrastrukturu navíc — to je mimo rozsah automatické
    pipeline; popiš minimální rozumnou cestu (nejlépe v rámci bezplatných tierů — viz
-   `docs/COST_REPORT.md`) a nech finální volbu na člověku.
+   `docs/COST_REPORT.md`) a nech finální volbu na člověku. Pokud `docs/COST_REPORT.md`
+   aktuální situaci nepokrývá, smíš si možnosti ověřit na internetu (stejné povolení
+   jako fáze 02) — cituj zdroj.
 2. **Otevři Pull Request** z `auto-dev/issue-<n>` do výchozí větve. Do popisu PR vlož
    shrnutí ze všech předchozích fází (odkazy na artefakty v `pipeline/<slug>/`). PR
    vytvořený přes `gh pr create` má jako autora `github-actions[bot]`, ne člověka — bez

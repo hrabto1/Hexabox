@@ -9,8 +9,10 @@ description: Fáze 2/6 AutoDev Pipeline (AI Architekt — API, UI/UX, bezpečnos
    použitý slug). Ověř, že existuje `01-plan.md` a že `STATUS.md` není `blocked`. Pokud
    `01-plan.md` chybí, nejdřív spusť logiku `/pipeline-plan` pro stejný vstup.
 2. **Řiď se přesně `docs/phases/02-architecture.md`.** Vstupy: `00-request.md`,
-   `01-plan.md`, aktuální stav repozitáře a jeho konvence. Smíš vyhledávat na internetu
-   aktuální best practices (UI/UX, bezpečnost) — cituj zdroj v poznámce výstupu.
+   `01-plan.md`, aktuální stav repozitáře, jeho konvence **a skutečný způsob nasazení do
+   produkce** (bod 0 v tom dokumentu — existující kód v repu nestačí, musí tam mít kde
+   běžet). Smíš vyhledávat na internetu aktuální best practices, konkrétní knihovny i
+   grafiku/ikony (UI/UX, bezpečnost) — cituj zdroj v poznámce výstupu.
 3. Zapiš `pipeline/<slug>/02-architecture.md` v předepsaném formátu.
 4. Při bráně (gate): `STATUS.md` → `stav: blocked`, `fáze: architecture`, popiš přesně
    co chybí, a skonči.

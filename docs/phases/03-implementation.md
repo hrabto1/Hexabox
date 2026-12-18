@@ -16,6 +16,12 @@ v kód. Pak sám provedeš code review vlastní práce, než ji pošleš dál do
   výstupu této fáze (neskrývej rozdíl mezi návrhem a realitou).
 - Drž se existujících konvencí projektu (formátování, pojmenování, architektonické vzory).
   Žádné nové abstrakce nad rámec potřeby úkolu.
+- Pokud `02-architecture.md` doporučila konkrétní knihovnu/sadu ikon/grafiky — použij
+  přesně tu (ověř licenci, zahrň ji způsobem, který projekt umí zpracovat). Nekresli
+  vlastní náhradu od nuly jen proto, že je to rychlejší — tomu má doporučení z fáze 02
+  předejít. Pokud architektura grafiku nekonkretizovala, ale úkol ji vyžaduje, máš
+  stejné povolení k internetu jako fáze 02 — vyhledej vhodnou možnost sám a zdroj/licenci
+  zapiš do výstupu této fáze.
 - Žádné komentáře vysvětlující "co" dělá kód (to má být čitelné ze jmen) — jen tam, kde je
   nutné vysvětlit "proč" (netriviální omezení, obchazení bugu, neintuitivní chování).
 
@@ -49,6 +55,9 @@ v kód. Pak sám provedeš code review vlastní práce, než ji pošleš dál do
 - `cesta/k/souboru` — co a proč
 
 ## Odchylky od architektury (pokud nějaké)
+...
+
+## Použité knihovny/grafika (pokud nové, se zdrojem/licencí)
 ...
 
 ## Unit testy
