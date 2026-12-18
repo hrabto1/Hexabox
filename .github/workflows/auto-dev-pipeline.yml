@@ -89,10 +89,22 @@ jobs:
   # přesně ten "dead end", co se má odstranit. `if: always()` zajistí, že tenhle
   # job proběhne i když run-pipeline selže/timeoutne/je zrušen (jen ne když člověk
   # zruší celý workflow run ručně -- to je záměrný lidský zásah).
+  #
+  # Stejná concurrency skupina jako run-pipeline (ale BEZ cancel-in-progress, takže se
+  # jen čeká ve frontě, nic neruší) -- bez tohohle by cleanup-if-stuck ze zrušeného
+  # (předchozím duplicitním triggerem nahrazeného) běhu mohl doběhnout dřív, než novější
+  # run-pipeline pro stejné issue stihne nastavit auto-dev:in-progress, uvidět label
+  # "chybí" čistě kvůli časování, a nic by se nestalo -- NEBO hůř, doběhnout POZDĚJI a
+  # omylem přepsat stav zrovna běžícího novějšího runu na "failed". Čekáním ve frontě na
+  # stejnou skupinu doběhne cleanup-if-stuck teprve až se ten novější run-pipeline sám
+  # dokončí (a případně sám label odebere) -- teprve pak je "label pořád in-progress"
+  # spolehlivý signál skutečného zaseknutí, ne jen souběhu dvou triggerů.
   cleanup-if-stuck:
     needs: run-pipeline
     if: always()
     runs-on: ubuntu-latest
+    concurrency:
+      group: auto-dev-issue-${{ github.event.issue.number || github.event.inputs.issue_number }}
     permissions:
       issues: write
     env:
