@@ -36,7 +36,8 @@ jobs:
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     # Tvrdý strop na délku běhu — brání nekonečné smyčce/utrácení v případě chyby.
-    timeout-minutes: 45
+    # 60 min dává prostor i hůře odhadnutelným 300 tahům níže (empiricky ~7-8s/tah).
+    timeout-minutes: 60
     # cancel-in-progress: true — "opened" i "labeled" se někdy vyvolají pro tu samou
     # událost (např. `gh issue create --label` je interně dvě API volání, dvě události).
     # Druhý běh tím pádem zruší ten první rozběhnutý, místo aby čekal ve frontě a pak
@@ -76,8 +77,16 @@ jobs:
           # na repo. Takhle si vystačí s tokenem, co má workflow k dispozici automaticky.
           github_token: ${{ github.token }}
           prompt: "/pipeline-run ${{ github.event.issue.number || github.event.inputs.issue_number }}"
+          # --max-turns 150 (původní hodnota) bylo systematicky málo -- ověřeno na 4
+          # reálných bězích (2026-12-18, radon-web#5/#7/#8): KAŽDÝ z nich zemřel přesně
+          # na `error_max_turns` po 151 tazích, nikdy na nic jiného, bez ohledu na
+          # velikost úkolu (i menší "remake" dotáhlo 5 z 6 fází a došly mu tahy těsně
+          # před koncem). Díky watchdogu + průběžnému commit+push už takový pád
+          # neznamená ztrátu práce, ale pořád to znamená zbytečný retry navíc pro
+          # prakticky každý netriviální úkol. 300 by mělo stačit na jeden běh pro
+          # většinu úkolů (empiricky ~7-8s/tah, tj. cca 35-40 min, pod stropem výše).
           claude_args: >-
-            --max-turns 150
+            --max-turns 300
             --model claude-sonnet-5
             --allowedTools "Read,Write,Edit,Glob,Grep,Bash,WebSearch,WebFetch"
 
