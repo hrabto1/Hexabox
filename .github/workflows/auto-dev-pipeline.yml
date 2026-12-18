@@ -1,10 +1,15 @@
 name: AutoDev Pipeline
 
 # Spustí se buď automaticky na issue s labelem "auto-dev" (při založení nebo při
-# přidání labelu dodatečně), nebo ručně přes workflow_dispatch pro konkrétní číslo issue.
+# přidání labelu dodatečně), nebo ručně přes workflow_dispatch pro konkrétní číslo issue,
+# nebo komentářem na issue zaseknuté v bráně auto-dev:needs-human (viz job níže — bez
+# tohohle triggeru se odpověď na otázku pipeline nikdy neprojeví, protože obyčejný
+# komentář nevyvolá "issues" event a nic pipeline znovu nespustí).
 on:
   issues:
     types: [opened, labeled]
+  issue_comment:
+    types: [created]
   workflow_dispatch:
     inputs:
       issue_number:
@@ -14,10 +19,18 @@ on:
 jobs:
   run-pipeline:
     # Pro "labeled" i "opened" běží jen pokud issue má label auto-dev (přidaný při
-    # založení, nebo dodatečně). Ruční spuštění (workflow_dispatch) běží vždy.
+    # založení, nebo dodatečně). Pro "issue_comment" běží jen pokud jde o komentář na
+    # (ne na PR — PR mají v GitHub API taky "issue_comment") issue s labelem
+    # auto-dev:needs-human, od člověka s zápisovým přístupem do repa (OWNER/MEMBER/
+    # COLLABORATOR) — ne od libovolného kolemjdoucího. Ruční spuštění
+    # (workflow_dispatch) běží vždy.
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      contains(github.event.issue.labels.*.name, 'auto-dev')
+      (github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'auto-dev')) ||
+      (github.event_name == 'issue_comment' &&
+        !github.event.issue.pull_request &&
+        contains(github.event.issue.labels.*.name, 'auto-dev:needs-human') &&
+        contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     # Tvrdý strop na délku běhu — brání nekonečné smyčce/utrácení v případě chyby.
     timeout-minutes: 45
