@@ -9,7 +9,10 @@ Argument: číslo/URL GitHub issue, nebo volný text požadavku.
 
 ## Postup
 1. Proveď inicializaci jako v `/pipeline-plan` krok 1 (zjisti/vytvoř slug a
-   `pipeline/<slug>/00-request.md`, `STATUS.md`).
+   `pipeline/<slug>/00-request.md`, `STATUS.md`). Pokud větev `auto-dev/issue-<n>`
+   ještě neexistuje (lokálně ani na remote), vytvoř ji teď z aktuální výchozí větve a
+   přepni se na ni — **nikdy nepracuj přímo na `main`/`master`**, a to i pro čistě
+   textové fáze 01/02, které zatím žádný kód neobsahují.
 2. **Živý stavový komentář** — jeden komentář na issue, který se po celou dobu běhu jen
    edituje (nikdy se nevytváří druhý), aby člověk sledující issue měl na jednom místě
    vždy aktuální přehled, co běží a v jakém je to stavu, místo aby musel scrollovat
@@ -41,16 +44,24 @@ Argument: číslo/URL GitHub issue, nebo volný text požadavku.
    zprávy na issue nic nezměnilo (nový komentář/rozhodnutí), zastav se znovu hned na
    stejném místě místo postupu dál — teprve nová informace na issue je důvod pokračovat.
 4. Postupně proveď kroky fází **přesně v tomto pořadí** (přeskoč fáze, u kterých krok 3
-   rozhodl, že se mají znovu použít beze změny), podle odpovídajících dokumentů. **Než
-   začneš každou další fázi (fáze 01 už má 🔄 z kroku 2), uprav stavový komentář** z
-   kroku 2: předchozí fázi na ✅ hotovo, novou na 🔄 běží, s jednou větou do "Právě se
-   zpracovává", a aktualizuj `STATUS.md` pole `Fáze`:
+   rozhodl, že se mají znovu použít beze změny), podle odpovídajících dokumentů. **Po
+   KAŽDÉ fázi (ne jen po fázi 03) hned, jak je její artefakt hotový:**
+   1. commitni ten artefakt (+ aktualizované `STATUS.md`, + u fáze 03 i samotný kód a
+      testy, jak popisuje `03-implementation.md`) na `auto-dev/issue-<n>` **a hned ho i
+      pushni** (`git push` / nastavení upstreamu při prvním pushi té větve) — nečekej s
+      pushem až na fázi 05. Důvod: pracovní adresář runneru zmizí, jakmile běh skončí
+      jakkoliv (brána, chyba, vyčerpání limitu tahů agenta) — co není commitnuté A
+      pushnuté, je ztracené, a "navazování na předchozí běh" z kroku 3 pak nemá z čeho
+      navázat, i kdyby `STATUS.md`/stavový komentář tvrdily, že fáze je hotová.
+   2. teprve pak uprav stavový komentář z kroku 2: tuto fázi na ✅ hotovo, další na
+      🔄 běží (pokud nějaká následuje), s jednou větou do "Právě se zpracovává".
+   Pořadí fází:
    1. `docs/phases/01-planning.md` → `01-plan.md`
    2. `docs/phases/02-architecture.md` → `02-architecture.md`
-   3. `docs/phases/03-implementation.md` → `03-implementation.md` (+ commit na
-      `auto-dev/issue-<n>`)
+   3. `docs/phases/03-implementation.md` → `03-implementation.md` (+ samotný kód a testy)
    4. `docs/phases/04-testing.md` → `04-test-report.md`
-   5. `docs/phases/05-deployment.md` → `05-deployment.md` (+ push větve, otevření PR)
+   5. `docs/phases/05-deployment.md` → `05-deployment.md` (+ otevření PR — větev je už
+      pushnutá průběžně, žádný speciální push navíc tu není potřeba)
    6. `docs/phases/06-operations.md` → `06-operations.md` (+ finální úprava stavového
       komentáře, viz krok 6)
 5. **Po každé fázi zkontroluj bránu (gate)** definovanou v příslušném `docs/phases/0N-*.md`.

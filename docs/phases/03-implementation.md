@@ -36,7 +36,9 @@ v kód. Pak sám provedeš code review vlastní práce, než ji pošleš dál do
   (případně co bylo vědomě odloženo a proč).
 
 ### 4. Commit
-- Commituj na větev `auto-dev/issue-<n>` (nikdy přímo do `main`/`master`).
+- Commituj **a rovnou pushni** na větev `auto-dev/issue-<n>` (nikdy přímo do
+  `main`/`master`) — nečekej s pushem na pozdější fázi, ať commit přežije i kdyby běh
+  skončil hned potom.
 - Commit message: stručně "co a proč", ne "jak" (to je v diffu).
 
 ## Výstup — `pipeline/<slug>/03-implementation.md`
