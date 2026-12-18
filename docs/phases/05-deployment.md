@@ -16,7 +16,14 @@ jedním kliknutím pustit do produkce — ale **produkci samo nikdy nespouští�
    pipeline; popiš minimální rozumnou cestu (nejlépe v rámci bezplatných tierů — viz
    `docs/COST_REPORT.md`) a nech finální volbu na člověku.
 2. **Otevři Pull Request** z `auto-dev/issue-<n>` do výchozí větve. Do popisu PR vlož
-   shrnutí ze všech předchozích fází (odkazy na artefakty v `pipeline/<slug>/`).
+   shrnutí ze všech předchozích fází (odkazy na artefakty v `pipeline/<slug>/`). PR
+   vytvořený přes `gh pr create` má jako autora `github-actions[bot]`, ne člověka — bez
+   assignee/reviewera se pak takový PR nemusí objevit v defaultních pohledech (např.
+   mobilní appka GitHub filtruje "Pull Requests" podle zapojení autor/assignee/
+   reviewer/zmíněný). Proto **rovnou nastav assignee na autora původního issue**
+   (`gh pr create ... --assignee "$(gh issue view <n> --json author --jq .author.login)"`
+   — pokud issue vzniklo z volného textu, ne z GitHub issue, assignee přeskoč, není
+   koho přiřadit).
 3. **Pokud existuje preview/staging deployment** napojený na PR (např. Vercel/Netlify
    preview, Expo EAS preview build) — tohle automaticky spustit smíš, je to vratné a
    neovlivní produkci. Odkaz na preview vlož do PR popisu.
