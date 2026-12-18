@@ -17,11 +17,13 @@ Argument: číslo/URL GitHub issue, nebo volný text požadavku.
    - **Nový běh** (`STATUS.md` pole `Status komentář` je "zatím žádný" nebo soubor
      neexistuje): vytvoř komentář podle `templates/status-comment.md` s fází 01 = 🔄 běží
      a zbytkem ⬜ čeká:
-     `gh api repos/{owner}/{repo}/issues/<n>/comments -f body=@soubor.md --jq .id`
-     Výsledné ID ulož do `STATUS.md` pole `Status komentář`.
+     `gh api repos/{owner}/{repo}/issues/<n>/comments -F body=@soubor.md --jq .id`
+     (pozor: `-F`, ne `-f` — jen `-F`/`--field` umí hodnotu `@soubor` přečíst ze souboru,
+     `-f` by poslalo doslovný řetězec "@soubor.md" jako tělo komentáře). Výsledné ID ulož
+     do `STATUS.md` pole `Status komentář`.
    - **Navázání na předchozí běh** (pole už obsahuje ID): nevytvářej nový komentář, jen
      uprav ten existující tak, aby fáze, od které se pokračuje (viz krok 3), byla 🔄 běží:
-     `gh api repos/{owner}/{repo}/issues/comments/<id> -X PATCH -f body=@soubor.md`
+     `gh api repos/{owner}/{repo}/issues/comments/<id> -X PATCH -F body=@soubor.md`
    - V obou případech přidej na issue label `auto-dev:in-progress` (pokud v repu
      neexistuje, vytvoř ho: `gh label create auto-dev:in-progress --color 1D76DB
      --description "Pipeline prave bezi"`).
@@ -62,10 +64,15 @@ Argument: číslo/URL GitHub issue, nebo volný text požadavku.
      vytvoř ho: `gh label create auto-dev:needs-human --color D93F0B` a pak přidej).
 6. Pokud projdou všechny fáze bez brány: na konci (fáze 06) **odeber label
    `auto-dev:in-progress`**, **nahraď obsah stejného stavového komentáře** (stejné ID,
-   jen `-X PATCH`) plnou šablonou `templates/issue-comment-summary.md` se stavem
-   "Hotovo ✅", odkazem na PR a na všechny artefakty (tím se živý stavový komentář stane
-   finální zprávou — žádný nový komentář se nevytváří); nastav label `auto-dev:done`
-   (vytvoř ho, pokud chybí: `gh label create auto-dev:done --color 0E8A16`).
+   jen `-X PATCH -F body=@soubor.md`) plnou šablonou `templates/issue-comment-summary.md`
+   se stavem "Hotovo ✅", odkazem na PR a na všechny artefakty (tím se živý stavový
+   komentář stane finální zprávou — žádný nový komentář se nevytváří); nastav label
+   `auto-dev:done` (vytvoř ho, pokud chybí: `gh label create auto-dev:done --color
+   0E8A16`). **Nakonec issue zavři** (`gh issue close <n>`) — vývoj je u konce (čeká se
+   už jen na recenzi/merge PR člověkem), takže issue nemá zůstat viset jako otevřené.
+   Pokud se po zavření objeví na issue nový komentář od člověka (např. žádost o úpravu
+   po review PR), to už mimo scope automatického běhu — issue zůstává zavřené, dokud ho
+   člověk sám znovu neotevře.
 7. Pokud v libovolné fázi dojde k neočekávané chybě nástroje/prostředí (ne gate, ale
    skutečná výjimka — např. git push selže, chybí oprávnění), **neopakuj to do nekonečna**
    (max 2 další pokusy po prvním selhání) — pak **odeber label `auto-dev:in-progress`**,

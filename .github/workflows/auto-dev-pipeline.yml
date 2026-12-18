@@ -2,9 +2,11 @@ name: AutoDev Pipeline
 
 # Spustí se buď automaticky na issue s labelem "auto-dev" (při založení nebo při
 # přidání labelu dodatečně), nebo ručně přes workflow_dispatch pro konkrétní číslo issue,
-# nebo komentářem na issue zaseknuté v bráně auto-dev:needs-human (viz job níže — bez
-# tohohle triggeru se odpověď na otázku pipeline nikdy neprojeví, protože obyčejný
-# komentář nevyvolá "issues" event a nic pipeline znovu nespustí).
+# nebo komentářem na issue zaseknuté v bráně auto-dev:needs-human, nebo po chybě
+# auto-dev:failed (viz job níže — bez tohohle triggeru se odpověď/retry na issue nikdy
+# neprojeví, protože obyčejný komentář nevyvolá "issues" event a nic pipeline znovu
+# nespustí; bez člověka znalého `gh workflow run` by se tak failed běh dal obnovit jen
+# ručním zásahem mimo GitHub UI).
 on:
   issues:
     types: [opened, labeled]
@@ -21,15 +23,16 @@ jobs:
     # Pro "labeled" i "opened" běží jen pokud issue má label auto-dev (přidaný při
     # založení, nebo dodatečně). Pro "issue_comment" běží jen pokud jde o komentář na
     # (ne na PR — PR mají v GitHub API taky "issue_comment") issue s labelem
-    # auto-dev:needs-human, od člověka s zápisovým přístupem do repa (OWNER/MEMBER/
-    # COLLABORATOR) — ne od libovolného kolemjdoucího. Ruční spuštění
+    # auto-dev:needs-human NEBO auto-dev:failed, od člověka s zápisovým přístupem do
+    # repa (OWNER/MEMBER/COLLABORATOR) — ne od libovolného kolemjdoucího. Ruční spuštění
     # (workflow_dispatch) běží vždy.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issues' && contains(github.event.issue.labels.*.name, 'auto-dev')) ||
       (github.event_name == 'issue_comment' &&
         !github.event.issue.pull_request &&
-        contains(github.event.issue.labels.*.name, 'auto-dev:needs-human') &&
+        (contains(github.event.issue.labels.*.name, 'auto-dev:needs-human') ||
+          contains(github.event.issue.labels.*.name, 'auto-dev:failed')) &&
         contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
     runs-on: ubuntu-latest
     # Tvrdý strop na délku běhu — brání nekonečné smyčce/utrácení v případě chyby.
@@ -77,3 +80,46 @@ jobs:
             --max-turns 150
             --model claude-sonnet-5
             --allowedTools "Read,Write,Edit,Glob,Grep,Bash,WebSearch,WebFetch"
+
+  # Záchranná síť pro případ, že run-pipeline zemře způsobem, který jeho vlastní
+  # (promptová) logika úklidu nemůže zachytit -- vyčerpání --max-turns, tvrdý
+  # timeout-minutes, OOM, crash runneru apod. V těchto případech skončí agent
+  # uprostřed fáze a label auto-dev:in-progress i živý stavový komentář zůstanou
+  # navždy ve stavu "běží", aniž by o tom issue řeklo cokoliv dalšího -- to je
+  # přesně ten "dead end", co se má odstranit. `if: always()` zajistí, že tenhle
+  # job proběhne i když run-pipeline selže/timeoutne/je zrušen (jen ne když člověk
+  # zruší celý workflow run ručně -- to je záměrný lidský zásah).
+  cleanup-if-stuck:
+    needs: run-pipeline
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Pokud issue zůstalo "in-progress", označ běh jako selhaný
+        run: |
+          ISSUE_NUM="${{ github.event.issue.number || github.event.inputs.issue_number }}"
+          if [ -z "$ISSUE_NUM" ]; then
+            echo "Žádné číslo issue z kontextu události, není co uklízet."
+            exit 0
+          fi
+          LABELS="$(gh issue view "$ISSUE_NUM" --repo "${{ github.repository }}" --json labels --jq '.labels[].name' 2>/dev/null || true)"
+          if ! echo "$LABELS" | grep -qx "auto-dev:in-progress"; then
+            echo "Issue #$ISSUE_NUM už nemá auto-dev:in-progress -- run-pipeline se uklidil sám, nic dalšího není potřeba."
+            exit 0
+          fi
+          echo "Issue #$ISSUE_NUM zůstalo v in-progress po skončení run-pipeline (výsledek: ${{ needs.run-pipeline.result }}) -- uklízím."
+          gh issue edit "$ISSUE_NUM" --repo "${{ github.repository }}" --remove-label "auto-dev:in-progress" 2>/dev/null || true
+          gh label create "auto-dev:failed" --repo "${{ github.repository }}" --color B60205 --description "Pipeline selhala" 2>/dev/null || true
+          gh issue edit "$ISSUE_NUM" --repo "${{ github.repository }}" --add-label "auto-dev:failed" 2>/dev/null || true
+          NOTE="$(printf -- '---\n⚠️ **Běh neskončil čistě** (výsledek jobu `run-pipeline`: `%s`) -- agent se pravděpodobně zasekl uprostřed fáze (např. vyčerpal limit tahů) nebo spadl, a nestihl se sám uklidit. Zkontroluj log běhu v záložce Actions.\n\nOprav příčinu (pokud nějakou vidíš) a spusť znovu komentářem na tomto issue, nebo ručně: `gh workflow run auto-dev-pipeline.yml -f issue_number=%s --repo %s`. Pipeline naváže na poslední dokončenou fázi, nezačíná od nuly.\n' "${{ needs.run-pipeline.result }}" "$ISSUE_NUM" "${{ github.repository }}")"
+          CID="$(gh api "repos/${{ github.repository }}/issues/$ISSUE_NUM/comments" --jq '[.[] | select(.body | startswith("## 🤖 AutoDev Pipeline"))] | last | .id' 2>/dev/null || true)"
+          if [ -n "$CID" ] && [ "$CID" != "null" ]; then
+            BODY="$(gh api "repos/${{ github.repository }}/issues/comments/$CID" --jq .body)"
+            printf '%s\n\n%s\n' "$BODY" "$NOTE" > /tmp/updated-comment.md
+            gh api "repos/${{ github.repository }}/issues/comments/$CID" -X PATCH -F body=@/tmp/updated-comment.md >/dev/null
+          else
+            echo "$NOTE" | gh issue comment "$ISSUE_NUM" --repo "${{ github.repository }}" --body-file - 2>/dev/null || true
+          fi
