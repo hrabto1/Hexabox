@@ -17,8 +17,9 @@ aby řešení nemuselo začít od nuly.
 3. **Známé limity** — souhrnně posbírej ze všech fází vše, co bylo označeno jako
    předpoklad, odložený nález, nebo netestováno naživo (fáze 04 bod 5). Toto je jediné
    místo, kde se to všechno sejde na jednom místě pro člověka.
-4. Zapiš finální `STATUS.md` (viz šablona) a vytvoř/aktualizuj komentář na GitHub issue se
-   shrnutím + odkazy na PR a všechny artefakty.
+4. Zapiš finální `STATUS.md` (viz šablona). Samotnou úpravu živého stavového komentáře
+   na issue (shrnutí + odkazy na PR a artefakty) dělá orchestrátor `/pipeline-run`
+   krok 6 — needituj ho duplicitně odsud.
 
 ## Výstup — `pipeline/<slug>/06-operations.md`
 ```markdown
@@ -39,5 +40,6 @@ aby řešení nemuselo začít od nuly.
 ```
 
 ## Po dokončení
-Toto je poslední fáze úspěšného běhu. Aktualizuj `pipeline/<slug>/STATUS.md` na `done`
-a napiš finální komentář na issue (šablona v `templates/issue-comment-summary.md`).
+Toto je poslední fáze úspěšného běhu. Aktualizuj `pipeline/<slug>/STATUS.md` na `done`.
+Finální úpravu stavového komentáře na issue (šablona v `templates/issue-comment-summary.md`)
+dělá orchestrátor, viz výše.
