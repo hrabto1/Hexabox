@@ -1206,6 +1206,7 @@
 
   document.getElementById("btnMenuCampaign").addEventListener("click", showCampaignSelect);
   document.getElementById("btnMenuEndless").addEventListener("click", startEndlessRun);
+  document.getElementById("btnMenuQuickPlay").addEventListener("click", startEndlessRun);
   document.getElementById("btnSelectToMenu").addEventListener("click", showMenu);
 
   var chkSound = document.getElementById("chkSound");
