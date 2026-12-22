@@ -2,7 +2,7 @@
 
 - **Issue:** #3 — https://github.com/hrabto1/Hexabox/issues/3
 - **Slug:** issue-3
-- **Fáze:** architecture
+- **Fáze:** implementation
 - **Stav:** running
 - **Větev:** auto-dev/issue-3
 - **PR:** zatím žádná
