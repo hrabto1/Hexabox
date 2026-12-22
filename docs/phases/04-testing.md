@@ -21,7 +21,11 @@ je najít důvody, proč by to NEMĚLO projít, ne potvrdit, že je vše v poř�
    datům nebo cizím systémům).
 5. Pokud máš možnost aplikaci reálně spustit v tomto prostředí (dev server, build), udělej
    to a ověř klíčovou cestu uživatele. Pokud ne, napiš to explicitně — "ověřeno staticky,
-   ne za běhu" není totéž jako "otestováno", a report to musí rozlišovat.
+   ne za běhu" není totéž jako "otestováno", a report to musí rozlišovat. Pro statické
+   weby zkus `/usr/bin/chromium --headless --remote-debugging-port=<port>` ovládaný přes
+   Chrome DevTools Protocol (v Node 22+ stačí vestavěné `WebSocket`, bez nutnosti
+   instalovat Puppeteer/Playwright jako novou závislost) — umožní to reálný klik,
+   screenshot i kontrolu DOM/konzole za běhu, ne jen statický rozbor kódu.
 6. Každý nalezený problém: pokud je to malá, jasně ohraničená oprava (typo, chybějící
    null-check), **oprav ji přímo** a zdokumentuj v reportu. Pokud je to zásadnější problém,
    nemaskuj ho opravou narychlo — zapiš ho jako nález a nech na bráně rozhodnout.
