@@ -95,7 +95,12 @@ jobs:
           packageName: com.hexabox.app
           releaseFiles: android/app/build/outputs/bundle/release/app-release.aab
           track: ${{ inputs.track || 'internal' }}
-          status: completed
+          # draft: nahraje se, ale nerozjede se testerům bez ručního potvrzení
+          # v Play Console. Bezpečný výchozí první krok podle doporučení
+          # auto-dev-pipeline frameworku (templates/google-play-publish.md,
+          # checklist "Checklist před prvním zapnutím") — jakmile pár buildů
+          # v Console projde v pohodě, klidně přepnout na "completed".
+          status: draft
 
       - name: Nahrát .aab i jako artefakt běhu
         uses: actions/upload-artifact@v4

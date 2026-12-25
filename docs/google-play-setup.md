@@ -85,7 +85,12 @@ V repu **Settings → Secrets and variables → Actions → New repository secre
   `package.json`, spustí `release-play-internal.yml`: sestaví `.aab`,
   `versionCode` nastaví na `1000 + číslo běhu workflow` (vždycky roste, nikdy se
   nepřekryje s ručním lokálním buildem) a nahraje ho do **interního** testovacího
-  tracku.
+  tracku jako **draft** — build se objeví v Play Console, ale testerům se
+  nerozjede, dokud ho tam ručně nepotvrdíš tlačítkem "Review release". Je to
+  bezpečný výchozí první krok (viz `auto-dev-pipeline` framework,
+  `templates/google-play-publish.md`); jakmile pár buildů projde v pohodě, dá se
+  `status: draft` v workflow souboru přepnout na `completed` pro okamžité
+  nasazení testerům bez dalšího klikání.
 - Dá se spustit i ručně (**Actions → Nahrát na Google Play → Run workflow**) s volbou
   tracku `internal` / `alpha` / `beta`.
 - Z interního tracku appku do produkce povyšuješ **ručně** v Play Console — to je
