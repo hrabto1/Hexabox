@@ -83,7 +83,7 @@ screenshoty, texty) je hotové a čeká v `dist/` a `store-assets/`.
    `versionCode`.
 4. Android build (z PowerShellu):
    ```
-   $env:JAVA_HOME = "C:\Development\AI\Hexabox\build-tools\jdk-21.0.13+9"
+   $env:JAVA_HOME = "C:\Development\Projekty\Hexabox\build-tools\jdk-21.0.13+9"
    $env:Path = "$env:JAVA_HOME\bin;" + $env:Path
    cd android
    .\gradlew.bat bundleRelease assembleRelease

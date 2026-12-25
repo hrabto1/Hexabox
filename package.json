@@ -4,7 +4,7 @@
   "private": true,
   "description": "Hexabox - hexagonalni puzzle hra",
   "scripts": {
-    "test": "node tools/test-quickplay-menu.js",
+    "test": "node tools/test-quickplay-menu.js && node tools/test-render-loop-guard.js",
     "sync-web": "node tools/sync-web.js",
     "cap:sync": "npm run sync-web && npx cap sync"
   },
@@ -15,6 +15,7 @@
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",
-    "@capacitor/cli": "^8.6.0"
+    "@capacitor/cli": "^8.6.0",
+    "jsdom": "^31.3.0"
   }
 }
