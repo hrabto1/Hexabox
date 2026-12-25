@@ -288,6 +288,14 @@
   function escapeHtml(s) { return s.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
 
   var game = null;
+  // Guards against stacking up parallel render loops. startGameWithDef() runs on
+  // every level transition, including "Next" straight from a still-running game
+  // (campaign and endless both) — without this flag, each transition kicked off
+  // one more requestAnimationFrame(renderLoop) chain on top of the still-running
+  // previous one, since the old chain only stops once `game` turns null, which
+  // "Next" never does. Playing N levels in a row without returning to the menu
+  // meant N concurrent loops redrawing the same canvas every frame.
+  var loopActive = false;
 
   function startGameWithDef(def, isEndless) {
     game = {
@@ -319,7 +327,10 @@
     winModal.hidden = true;
     if (window.HexaboxAds) window.HexaboxAds.hideBanner(); // never show an ad over the puzzle
     computeLayout();
-    requestAnimationFrame(renderLoop);
+    if (!loopActive) {
+      loopActive = true;
+      requestAnimationFrame(renderLoop);
+    }
   }
 
   function startLevel(id) {
@@ -1182,7 +1193,7 @@
   }
 
   function renderLoop(ts) {
-    if (!game) return;
+    if (!game) { loopActive = false; return; }
     draw(ts);
     requestAnimationFrame(renderLoop);
   }
