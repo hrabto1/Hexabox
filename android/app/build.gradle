@@ -10,6 +10,14 @@ if (keystorePropsFile.exists()) {
     keystoreProps.load(new FileInputStream(keystorePropsFile))
 }
 
+// CI (viz .github/workflows/release-play-internal.yml) predava vlastni versionCode/
+// versionName pres -P vlastnosti, aby kazde nahrani do Play melo vyssi cislo nez to
+// predchozi bez rucniho zasahu — bez tohohle by druhe CI nahrani vzdy spadlo na
+// "APK/AAB already has a version code that is not larger than previous". Rucni lokalni
+// build (bez -P) pouzije puvodni pevne hodnoty beze zmeny chovani.
+def appVersionCode = project.hasProperty("androidVersionCode") ? (project.property("androidVersionCode") as String).toInteger() : 1
+def appVersionName = project.hasProperty("androidVersionName") ? project.property("androidVersionName") as String : "1.0"
+
 android {
     namespace = "com.hexabox.app"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -17,8 +25,8 @@ android {
         applicationId "com.hexabox.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
