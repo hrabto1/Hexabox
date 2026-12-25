@@ -1,0 +1,533 @@
+<meta charset="utf-8">
+<title>Cesta k prvnímu releasu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root {
+    --paper:      #f4f6f3;
+    --surface:    #ffffff;
+    --surface-2:  #eef2ec;
+    --ink:        #1a231b;
+    --ink-soft:   #52614f;
+    --ink-faint:  #889080;
+    --rule:       #dde4d8;
+    --rule-soft:  #e9eee5;
+
+    --accent:     #1e8e3e;
+    --accent-ink: #146c2f;
+    --accent-bg:  #e3f3e5;
+
+    --crit:    #b3261e;
+    --crit-bg: #fbe8e6;
+    --warn:    #9a6b0a;
+    --warn-bg: #fbf1d8;
+    --ok:      #146c2f;
+    --ok-bg:   #e3f3e5;
+    --info:    #3a5a8c;
+    --info-bg: #e8edf6;
+
+    --f-display: 'Manrope', system-ui, sans-serif;
+    --f-body: 'Source Serif 4', Georgia, serif;
+    --f-mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #12160f;
+      --surface:    #1a2016;
+      --surface-2:  #171c13;
+      --ink:        #e8ece3;
+      --ink-soft:   #a7b39d;
+      --ink-faint:  #6d7865;
+      --rule:       #2c3527;
+      --rule-soft:  #232b1e;
+
+      --accent:     #6cce8e;
+      --accent-ink: #8ddba8;
+      --accent-bg:  #1b3324;
+
+      --crit:    #ef9a92;
+      --crit-bg: #3a1e1c;
+      --warn:    #e3bd6f;
+      --warn-bg: #352c13;
+      --ok:      #7bd49a;
+      --ok-bg:   #15302a;
+      --info:    #9db3d6;
+      --info-bg: #1f2735;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:      #12160f;
+    --surface:    #1a2016;
+    --surface-2:  #171c13;
+    --ink:        #e8ece3;
+    --ink-soft:   #a7b39d;
+    --ink-faint:  #6d7865;
+    --rule:       #2c3527;
+    --rule-soft:  #232b1e;
+
+    --accent:     #6cce8e;
+    --accent-ink: #8ddba8;
+    --accent-bg:  #1b3324;
+
+    --crit:    #ef9a92;
+    --crit-bg: #3a1e1c;
+    --warn:    #e3bd6f;
+    --warn-bg: #352c13;
+    --ok:      #7bd49a;
+    --ok-bg:   #15302a;
+    --info:    #9db3d6;
+    --info-bg: #1f2735;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding-inline: 20px;
+    padding-block: 0 72px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 15.5px;
+    line-height: 1.62;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 860px; margin: 0 auto; }
+
+  h1, h2, h3, .eyebrow, .chip, .num, code { font-family: var(--f-display); }
+
+  p { margin: 0 0 12px; }
+  p:last-child { margin-bottom: 0; }
+  a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  strong { font-weight: 700; color: var(--ink); }
+
+  code, .mono {
+    font-family: var(--f-mono);
+    font-size: 0.85em;
+    background: var(--surface-2);
+    padding: 0.08em 0.4em;
+    border-radius: 3px;
+    word-break: break-word;
+  }
+
+  .eyebrow {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+  }
+
+  /* ── Hero ─────────────────────────────────────────────────────────────── */
+
+  header.masthead { padding-block: 48px 28px; border-bottom: 2px solid var(--ink); }
+
+  h1 {
+    font-family: var(--f-display);
+    font-size: clamp(2rem, 5.6vw, 2.85rem);
+    font-weight: 800;
+    letter-spacing: -0.022em;
+    line-height: 1.06;
+    margin: 16px 0 14px;
+    text-wrap: balance;
+  }
+
+  .thesis { font-size: 1.08rem; color: var(--ink-soft); max-width: 60ch; }
+
+  .status-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin-top: 26px;
+  }
+
+  .status-cell { background: var(--surface); padding: 13px 14px 11px; }
+  .status-cell b { display: block; font-family: var(--f-display); font-size: 0.92rem; font-weight: 700; }
+  .status-cell span { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-faint); }
+  .status-cell.ok b { color: var(--ok); }
+  .status-cell.todo b { color: var(--warn); }
+
+  /* ── Sekce ────────────────────────────────────────────────────────────── */
+
+  section.block { padding-block: 34px; border-bottom: 1px solid var(--rule); }
+  section.block:last-of-type { border-bottom: 0; }
+
+  h2 {
+    font-family: var(--f-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    margin: 0 0 16px;
+  }
+
+  /* ── Kroky ────────────────────────────────────────────────────────────── */
+
+  .step {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 2px 20px;
+    padding-block: 22px;
+    border-top: 1px solid var(--rule-soft);
+  }
+  .step:first-of-type { border-top: 0; padding-top: 2px; }
+
+  .num {
+    font-size: 1.9rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step__meta {
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+    margin-top: 5px;
+  }
+
+  .step__body h3 {
+    font-family: var(--f-display);
+    font-size: 1.08rem;
+    font-weight: 700;
+    margin: 0 0 8px;
+  }
+
+  .step__body > :first-child { margin-top: 0; }
+
+  ul.plain { margin: 8px 0 12px; padding-left: 1.2em; }
+  ul.plain li { margin-bottom: 7px; }
+  ul.plain li:last-child { margin-bottom: 0; }
+
+  ol.plain { margin: 8px 0 12px; padding-left: 1.3em; }
+  ol.plain li { margin-bottom: 7px; }
+
+  /* ── Tabulka secrets ──────────────────────────────────────────────────── */
+
+  .table-scroll { overflow-x: auto; margin: 10px 0 4px; }
+  table { border-collapse: collapse; width: 100%; min-width: 480px; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule-soft); vertical-align: top; }
+  th { font-family: var(--f-display); font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-faint); }
+
+  /* ── Callouts ─────────────────────────────────────────────────────────── */
+
+  .callout {
+    border-left: 3px solid var(--info);
+    background: var(--info-bg);
+    padding: 13px 16px;
+    margin: 14px 0 4px;
+    font-size: 0.92rem;
+  }
+  .callout.warn { border-color: var(--warn); background: var(--warn-bg); }
+  .callout.crit { border-color: var(--crit); background: var(--crit-bg); }
+  .callout.ok   { border-color: var(--ok);   background: var(--ok-bg); }
+  .callout p { margin: 0 0 6px; }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout strong.label {
+    display: block;
+    font-family: var(--f-display);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  .callout.warn strong.label { color: var(--warn); }
+  .callout.crit strong.label { color: var(--crit); }
+  .callout.ok strong.label { color: var(--ok); }
+  .callout.info strong.label,
+  .callout strong.label { color: var(--info); }
+
+  pre {
+    font-family: var(--f-mono);
+    font-size: 0.78rem;
+    line-height: 1.7;
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    padding: 12px 15px;
+    overflow-x: auto;
+    margin: 10px 0 4px;
+  }
+  pre .c { color: var(--ink-faint); }
+
+  .chip {
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-left: 8px;
+    vertical-align: middle;
+  }
+  .chip--ok   { background: var(--ok-bg);   color: var(--ok); }
+  .chip--todo { background: var(--warn-bg); color: var(--warn); }
+
+  /* ── Jak to funguje potom ─────────────────────────────────────────────── */
+
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0 6px;
+    font-family: var(--f-display);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .flow span.step-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    padding: 7px 12px;
+  }
+  .flow span.arrow { color: var(--ink-faint); font-weight: 400; }
+
+  footer {
+    padding-top: 30px;
+    font-size: 0.82rem;
+    color: var(--ink-faint);
+    max-width: 62ch;
+  }
+
+  @media (max-width: 560px) {
+    .step { grid-template-columns: 38px 1fr; gap: 2px 14px; }
+    .num { font-size: 1.5rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <span class="eyebrow">Hexabox → Google Play · 25. prosince 2026</span>
+    <h1>Pět kroků ke každodennímu releasu zdarma</h1>
+    <p class="thesis">
+      Appka je sestavená, podepsaná a čeká. Zbývá jen propojit tvůj Google účet
+      s tím, co už existuje — pět kroků, z nichž žádný nejde udělat za tebe
+      (vyžadují tvůj Google Cloud a tvůj Play Console účet), ale každý trvá
+      pár minut.
+    </p>
+    <div class="status-bar">
+      <div class="status-cell ok"><b>Hotovo</b><span>podepsaný .aab</span></div>
+      <div class="status-cell ok"><b>Hotovo</b><span>grafika pro obchod</span></div>
+      <div class="status-cell ok"><b>Hotovo</b><span>CI workflow</span></div>
+      <div class="status-cell todo"><b>Na tobě</b><span>5 kroků níž</span></div>
+    </div>
+  </header>
+
+  <section class="block">
+    <h2>Co se stane, jakmile kroky dokončíš</h2>
+    <div class="flow">
+      <span class="step-pill">merge do main</span>
+      <span class="arrow">→</span>
+      <span class="step-pill">sestaví se .aab</span>
+      <span class="arrow">→</span>
+      <span class="step-pill">nahraje do Play</span>
+      <span class="arrow">→</span>
+      <span class="step-pill">ty klikneš "Review"</span>
+      <span class="arrow">→</span>
+      <span class="step-pill">testeři ho mají</span>
+    </div>
+    <p style="margin-top:14px">
+      Od té chvíle je to, co jsi chtěl: vydávání aktualizací na testovací track
+      je automatické. Produkční (veřejný) track zůstává navždy ruční krok —
+      viz poslední sekce.
+    </p>
+  </section>
+
+  <section class="block">
+    <div class="eyebrow" style="margin-bottom:16px">Kroky</div>
+
+    <div class="step">
+      <div>
+        <div class="num">01</div>
+        <div class="step__meta">~3 min</div>
+      </div>
+      <div class="step__body">
+        <h3>Dokonči "Vytvořte svou první aplikaci"</h3>
+        <p>Přesně na týhle obrazovce teď jsi. Vyplň:</p>
+        <ul class="plain">
+          <li><strong>Název appky:</strong> <code>Hexabox</code></li>
+          <li><strong>Výchozí jazyk:</strong> čeština</li>
+          <li><strong>Appka nebo hra:</strong> Hra</li>
+          <li><strong>Zdarma nebo placené:</strong> Zdarma</li>
+        </ul>
+        <p>Potvrď prohlášení dole (obsah appky, zásady, export) — u Hexaboxu platí
+        všechna ano/souhlasím, appka nesbírá data ani neobsahuje nic
+        omezené kategorie.</p>
+        <div class="callout warn">
+          <strong class="label">Důležité, než klikneš dál</strong>
+          <p>
+            Jakmile appku založíš, <strong>musíš do ní ručně nahrát <code>dist/Hexabox-release.aab</code>
+            ještě jednou</strong> (Testování → Interní testování → Vytvořit release) —
+            Play Developer API, na kterém stojí automatizace z kroku 5, neumí založit
+            úplně nový záznam appky ani její úplně první upload. Tenhle jeden první
+            upload je jediný, co musíš udělat ručně navždy; každý další už jde sám.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div>
+        <div class="num">02</div>
+        <div class="step__meta">~2 min</div>
+      </div>
+      <div class="step__body">
+        <h3>Zapni Play Developer API v Google Cloud</h3>
+        <ol class="plain">
+          <li>Otevři <a href="https://console.cloud.google.com">console.cloud.google.com</a>
+            → vytvoř nový projekt (např. <code>hexabox-release</code>) nebo použij
+            existující, pokud nějaký máš.</li>
+          <li><strong>APIs &amp; Services → Library</strong> → vyhledej
+            <em>Google Play Android Developer API</em> → <strong>Enable</strong>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="step">
+      <div>
+        <div class="num">03</div>
+        <div class="step__meta">~3 min</div>
+      </div>
+      <div class="step__body">
+        <h3>Vytvoř servisní účet a stáhni klíč</h3>
+        <p>Servisní účet je to, co bude místo tebe nahrávat buildy — s právy jen na tohle jedno.</p>
+        <ol class="plain">
+          <li><strong>IAM &amp; Admin → Service Accounts → Create Service Account.</strong>
+            Jméno: <code>hexabox-ci</code>.</li>
+          <li>Roli na úrovni Google Cloud <strong>nepřiřazuj</strong> — o právech
+            rozhoduje až krok 4, uvnitř Play Console.</li>
+          <li>Otevři ten servisní účet → <strong>Keys → Add key → Create new key →
+            JSON</strong>. Stáhne se soubor.</li>
+        </ol>
+        <div class="callout crit">
+          <strong class="label">Zachází s ním jako s heslem</strong>
+          <p>Ten soubor nikam needituj, neukládej do repa, nikomu neposílej — v kroku
+          5 jde celý jako jeden GitHub secret a tím to pro tebe končí.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div>
+        <div class="num">04</div>
+        <div class="step__meta">~2 min · nejdůležitější krok</div>
+      </div>
+      <div class="step__body">
+        <h3>Pozvi servisní účet do Play Console — s omezenými právy</h3>
+        <ol class="plain">
+          <li><strong>Uživatelé a oprávnění → Pozvat nové uživatele.</strong></li>
+          <li>E-mail: adresa servisního účtu z kroku 3, tvaru
+            <code>hexabox-ci@&lt;projekt&gt;.iam.gserviceaccount.com</code>
+            (je i v JSON souboru pod <code>client_email</code>).</li>
+          <li><strong>Přístup k appce:</strong> vyber jen <em>Hexabox</em>, ne "všechny appky účtu".</li>
+          <li><strong>Oprávnění:</strong> zaškrtni přesně tahle dvě:
+            <ul class="plain" style="margin-top:6px">
+              <li>Zobrazit informace o appce</li>
+              <li>Vydávat appky do testovacích tracků</li>
+            </ul>
+          </li>
+        </ol>
+        <div class="callout ok">
+          <strong class="label">Co tenhle krok reálně chrání</strong>
+          <p>
+            <strong>Nezaškrtávej</strong> "Vydávat appky do produkce". Servisní účet
+            tak fyzicky nemá oprávnění nahrát cokoliv veřejně dostupné — i kdyby
+            uniklý secret někdo zneužil, Play Console mu produkční track na úrovni
+            API odmítne, bez ohledu na to, co by se mu poslalo.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div>
+        <div class="num">05</div>
+        <div class="step__meta">~3 min</div>
+      </div>
+      <div class="step__body">
+        <h3>Přidej čtyři GitHub secrets</h3>
+        <p>V repu Hexabox: <strong>Settings → Secrets and variables → Actions → New repository secret.</strong></p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Secret</th><th>Hodnota</th><th>Kde ji vzít</th></tr></thead>
+            <tbody>
+              <tr><td><code>ANDROID_KEYSTORE_BASE64</code></td><td>base64 celého <code>.keystore</code></td><td><code>base64 -w0 keystore/hexabox-release.keystore</code></td></tr>
+              <tr><td><code>ANDROID_KEYSTORE_PASSWORD</code></td><td>store password</td><td><code>keystore/DULEZITE-PRECTI.txt</code></td></tr>
+              <tr><td><code>ANDROID_KEY_PASSWORD</code></td><td>key password</td><td>tamtéž</td></tr>
+              <tr><td><code>PLAY_SERVICE_ACCOUNT_JSON</code></td><td>celý obsah JSON z kroku 3</td><td>vlož přesně, včetně složených závorek</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="callout warn">
+          <strong class="label">Dřív, než vyplníš heslo ke keystore</strong>
+          <p>
+            Tohle heslo bylo kdysi natvrdo v kódu, co je v historii veřejného repa
+            (appku to samo o sobě neohrožuje — <code>.keystore</code> soubor v gitu
+            nikdy nebyl). Je to ale přirozená příležitost si ho provětrat, než začne
+            žít i jako GitHub secret:
+          </p>
+          <pre><span class="c"># nejdřív zálohuj keystore/hexabox-release.keystore někam mimo tenhle disk</span>
+keytool -storepasswd -keystore keystore/hexabox-release.keystore
+keytool -keypasswd -alias hexabox -keystore keystore/hexabox-release.keystore</pre>
+          <p>Nové heslo ulož do <a href="https://bitwarden.com">Bitwardenu</a> i do
+          secretu výš. Tohle je jediný krok z celého návodu, který jsem ti nemohl
+          předpřipravit — úprava hesla ke klíči je zámerně mimo to, co automatizace
+          smí dělat sama.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>Jak to pak funguje dál</h2>
+    <ul class="plain">
+      <li><strong>Automaticky:</strong> každý merge do <code>main</code>, co se dotkne
+        <code>android/</code>, webových zdrojů nebo <code>package.json</code>, sestaví
+        nový <code>.aab</code> (s <code>versionCode</code>, co vždy roste, nikdy
+        nekoliduje s ručním buildem) a nahraje ho do <strong>interního</strong>
+        testovacího tracku jako <strong>draft</strong> — objeví se v Play Console, ale
+        testerům se nerozjede, dokud tam ručně neklikneš "Review release".
+        Bezpečný výchozí krok; po pár ověřených buildech jde v
+        <code>.github/workflows/release-play-internal.yml</code> přepnout
+        <code>status: draft</code> na <code>completed</code> pro okamžité nasazení.</li>
+      <li><strong>Ručně kdykoliv:</strong> záložka Actions → "Nahrát na Google Play" →
+        Run workflow, s volbou tracku internal/alpha/beta.</li>
+      <li><strong>Produkce zůstává navždy ruční</strong> — ani workflow, ani servisní
+        účet k ní nemají přístup (viz krok 4).</li>
+    </ul>
+
+    <div class="callout info">
+      <strong class="label">Jedno omezení, co nejde obejít automatizací</strong>
+      <p>
+        Nový osobní Play Console účet musí před prvním <em>produkčním</em> vydáním
+        projet uzavřený test — <strong>12 testerů přihlášených nepřetržitě 14 dní</strong>.
+        Platí jednou pro celý účet, netýká se interního testovacího tracku (ten je
+        dostupný hned). Dá se zařídit souběžně s kroky výš — čím dřív pozveš testery,
+        tím dřív těch 14 dní uběhne.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      Odpovídá stavu repa <code>hrabto1/Hexabox</code> k 25. 12. 2026
+      (<code>docs/google-play-setup.md</code> má stejný obsah v textové podobě).
+      Požadavky Google Play se mění — než zaplatíš cokoliv, ověř si aktuální
+      poplatek a pravidla přímo v
+      <a href="https://support.google.com/googleplay/android-developer">nápovědě Play Console</a>.
+    </p>
+  </footer>
+
+</div>
