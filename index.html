@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>Hexabox</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
@@ -66,7 +67,10 @@
   #view-menu h1{ margin:4px 0 0; font-size:1.9rem; font-weight:700; letter-spacing:0.01em; text-wrap:balance; }
   .menu-buttons{ display:flex; flex-direction:column; gap:10px; margin-top:10px; }
   .menu-btn{ padding:16px 14px; font-size:1rem; }
+  .menu-btn--feature{ display:flex; align-items:center; justify-content:center; gap:8px; color:var(--accent2); border-color:var(--accent2); }
+  .brand-hex--sm{ width:18px; height:18px; }
   .endless-best{ margin:0; color:var(--muted); font-size:0.78rem; text-align:center; }
+  .menu-quickplay-hint{ margin:0; color:var(--muted); font-size:0.78rem; text-align:center; }
 
   #view-select{ gap:18px; overflow-y:auto; padding-bottom:8px; }
   .subheader{ display:flex; align-items:center; gap:10px; }
@@ -239,9 +243,18 @@
     <div class="menu-buttons">
       <button class="btn primary menu-btn" id="btnMenuCampaign">Kampaň</button>
       <button class="btn menu-btn" id="btnMenuEndless">Endless mód</button>
+      <button class="btn menu-btn menu-btn--feature" id="btnMenuQuickPlay"
+              aria-describedby="menuQuickPlayHint">
+        <svg class="brand-hex brand-hex--sm" viewBox="0 0 24 24" aria-hidden="true">
+          <polygon points="12,1 21,6.5 21,17.5 12,23 3,17.5 3,6.5" fill="currentColor"></polygon>
+          <polygon points="12,5.5 17,8.5 17,14.5 12,17.5 7,14.5 7,8.5" fill="var(--surface2)"></polygon>
+        </svg>
+        Hexabox
+      </button>
       <button class="btn menu-btn" id="btnMenuSettings">Nastavení</button>
       <button class="btn menu-btn" id="btnMenuQuit">Konec hry</button>
     </div>
+    <p class="menu-quickplay-hint" id="menuQuickPlayHint">Rychlá hra přímo ve webu – bez výběru úrovně.</p>
     <p class="endless-best" id="menuEndlessBest" hidden></p>
   </main>
 
