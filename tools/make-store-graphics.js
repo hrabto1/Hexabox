@@ -12,8 +12,12 @@ const OUT = path.join(ROOT, "store-assets");
 fs.mkdirSync(OUT, { recursive: true });
 
 async function makeIcon() {
+  // ensureAlpha keeps this a 32-bit PNG. The source icon is fully opaque, so
+  // sharp would otherwise emit 24-bit — and Play's listing icon slot asks for
+  // 32-bit PNG specifically.
   await sharp(path.join(ROOT, "resources", "icon.png"))
     .resize(512, 512)
+    .ensureAlpha()
     .png()
     .toFile(path.join(OUT, "play-icon-512.png"));
   console.log("wrote play-icon-512.png");
@@ -63,7 +67,12 @@ async function makeFeatureGraphic() {
   <rect x="146" y="335" width="54" height="10" rx="5" fill="#FFC857"/>
   <rect x="212" y="335" width="54" height="10" rx="5" fill="#B47CFF"/>
 </svg>`.trim();
-  await sharp(Buffer.from(svg)).png().toFile(path.join(OUT, "feature-graphic-1024x500.png"));
+  // flatten drops the alpha channel entirely — the background rect is already
+  // opaque, but Play rejects a feature graphic that carries transparency.
+  await sharp(Buffer.from(svg))
+    .flatten({ background: "#0B1018" })
+    .png()
+    .toFile(path.join(OUT, "feature-graphic-1024x500.png"));
   console.log("wrote feature-graphic-1024x500.png");
 }
 

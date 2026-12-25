@@ -28,12 +28,6 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- AdMob: this is Google's official PUBLIC TEST app ID (always safe
-             to ship, serves test creatives only, earns no revenue). Replace
-             with your own AdMob app's ID before a real store release. -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
     </application>
 
     <!-- Permissions -->

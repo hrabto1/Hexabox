@@ -8,10 +8,6 @@
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
         <string>Hexabox</string>
-	<!-- AdMob: Google's official PUBLIC TEST app ID — safe to ship, test
-	     creatives only, no revenue. Replace before a real store release. -->
-	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
