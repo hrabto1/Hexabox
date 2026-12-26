@@ -46,7 +46,9 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          # @capacitor/cli@8 vyžaduje Node >=22 ("cap sync" na Node 20 padá
+          # rovnou s "[fatal] The Capacitor CLI requires NodeJS >=22.0.0").
+          node-version: "24"
 
       - uses: actions/setup-java@v4
         with:
