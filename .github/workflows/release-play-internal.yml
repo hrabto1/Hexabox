@@ -84,7 +84,11 @@ jobs:
         # nikdy neklesá, takže každé CI nahrání má jistě vyšší versionCode než to
         # předchozí. Offset +1000 jen proto, aby se číselný prostor nikdy nepřekryl
         # s ručními lokálními buildy (ty bez -P zůstávají na versionCode 1..).
+        # chmod +x nezávisí na tom, že git má spustitelný bit uložený správně -
+        # na Windows checkoutu (core.filemode=false, běžné u vývoje na Windows)
+        # se dřív nebo později znovu ztratí.
         run: |
+          chmod +x gradlew
           ./gradlew bundleRelease \
             -PandroidVersionCode=$((1000 + ${{ github.run_number }})) \
             -PandroidVersionName="1.0.${{ github.run_number }}"
