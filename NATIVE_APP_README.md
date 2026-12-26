@@ -51,8 +51,13 @@ Kdybys reklamy chtěl v budoucí verzi zapnout:
 4. Odeslat ke schválení (Google appku zkontroluje, trvá to řádově hodiny
    až pár dní).
 
-Detailní krok-za-krokem checklist i s hotovými texty popisu je v Launch Kit
-Artifactu (viz poslední odstavec).
+Detailní krok-za-krokem checklist i s hotovými texty popisu (store listing,
+content rating, data safety) je v Launch Kit Artifactu:
+https://claude.ai/artifact/FGa9xpyqXXB2iTLj4nES7Q
+
+Zásady ochrany soukromí jsou veřejně na
+https://hrabto1.github.io/Hexabox/privacy.html (zdroj: `docs/privacy.html`,
+servírované přes GitHub Pages) — tuhle URL vlož do Play Console.
 
 ### iOS → App Store
 Tohle bohužel nejde udělat na Windows — Apple vyžaduje Mac s Xcode.

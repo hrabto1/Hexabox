@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hexabox — Zásady ochrany soukromí</title>
+<meta name="description" content="Zásady ochrany soukromí aplikace Hexabox.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+  :root{
+    color-scheme: light dark;
+    --bg:#F6F8FC; --surface:#FFFFFF; --surface2:#EDF1F8;
+    --ink:#10172A; --muted:#51607A;
+    --accent:#0EA895;
+    --line:rgba(16,23,42,0.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0B1018; --surface:#141C2B; --surface2:#1C2740;
+      --ink:#EAF2FF; --muted:#8CA0BE;
+      --accent:#3FE1C3;
+      --line:rgba(255,255,255,0.08);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0B1018; --surface:#141C2B; --surface2:#1C2740;
+    --ink:#EAF2FF; --muted:#8CA0BE;
+    --accent:#3FE1C3;
+    --line:rgba(255,255,255,0.08);
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Manrope',system-ui,sans-serif;
+    padding-inline:20px; padding-block:48px 64px;
+  }
+  .page{ max-width:680px; margin:0 auto; }
+  h1,h2,.brand-word{ font-family:'Chakra Petch','Manrope',system-ui,sans-serif; }
+  .mono{ font-family:'JetBrains Mono',monospace; font-variant-numeric:tabular-nums; }
+
+  header{ display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+  .mark{ width:34px; height:34px; flex:none; }
+  .brand-word{ font-weight:700; font-size:1.15rem; letter-spacing:0.02em; }
+  .doctitle{ margin:22px 0 4px; font-size:1.7rem; font-weight:700; letter-spacing:0.01em; text-wrap:balance; }
+  .meta{ color:var(--muted); font-size:0.82rem; margin:0 0 36px; }
+  .meta b{ color:var(--ink); font-weight:600; }
+
+  .lang-tab{
+    display:inline-flex; gap:2px; background:var(--surface2); border:1px solid var(--line);
+    border-radius:10px; padding:3px; margin-bottom:34px;
+  }
+  .lang-tab button{
+    font:inherit; font-family:'Manrope',sans-serif; font-weight:600; font-size:0.82rem;
+    border:none; background:transparent; color:var(--muted); padding:7px 16px; border-radius:7px; cursor:pointer;
+  }
+  .lang-tab button[aria-selected="true"]{ background:var(--surface); color:var(--ink); box-shadow:0 1px 3px rgba(0,0,0,0.08); }
+  .lang-tab button:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+
+  section[hidden]{ display:none !important; }
+  h2{ font-size:1.05rem; font-weight:700; margin:34px 0 10px; letter-spacing:0.01em; }
+  h2:first-of-type{ margin-top:0; }
+  p{ line-height:1.65; margin:0 0 14px; max-width:62ch; }
+  ul{ margin:0 0 14px; padding-left:1.3em; line-height:1.65; }
+  li{ margin-bottom:6px; max-width:60ch; }
+  .yes, .no{ font-weight:600; }
+  .yes{ color:var(--accent); }
+  .no{ color:var(--muted); }
+
+  .fact-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 20px;
+  }
+  .fact{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:14px 16px;
+  }
+  .fact .k{ font-size:0.68rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:4px; }
+  .fact .v{ font-size:0.92rem; font-weight:600; }
+  @media (max-width:480px){ .fact-grid{ grid-template-columns:1fr; } }
+
+  .perm{
+    background:var(--surface); border:1px solid var(--line); border-radius:12px;
+    padding:14px 16px; margin:0 0 14px;
+  }
+  .perm code{ font-family:'JetBrains Mono',monospace; font-size:0.85rem; color:var(--accent); }
+  .perm p{ margin:8px 0 0; font-size:0.88rem; color:var(--muted); }
+
+  footer{ margin-top:46px; padding-top:22px; border-top:1px solid var(--line); color:var(--muted); font-size:0.82rem; }
+  a{ color:var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <polygon points="12,1 21,6.5 21,17.5 12,23 3,17.5 3,6.5" fill="var(--accent)"></polygon>
+      <polygon points="12,5.5 17,8.5 17,14.5 12,17.5 7,14.5 7,8.5" fill="var(--bg)"></polygon>
+    </svg>
+    <span class="brand-word">HEXABOX</span>
+  </header>
+
+  <div class="lang-tab" role="tablist" aria-label="Jazyk / Language">
+    <button type="button" role="tab" id="tab-cs" aria-selected="true">Čeština</button>
+    <button type="button" role="tab" id="tab-en" aria-selected="false">English</button>
+  </div>
+
+  <section id="cs">
+    <h1 class="doctitle">Zásady ochrany soukromí</h1>
+    <p class="meta">Platné od <b class="mono">25. 11. 2026</b> &middot; aplikace <b>Hexabox</b> (web i Android/iOS)</p>
+
+    <div class="fact-grid">
+      <div class="fact"><div class="k">Sbírá osobní údaje?</div><div class="v no">Ne</div></div>
+      <div class="fact"><div class="k">Vyžaduje účet?</div><div class="v no">Ne</div></div>
+      <div class="fact"><div class="k">Odesílá data na server?</div><div class="v no">Ne</div></div>
+      <div class="fact"><div class="k">Reklamy / sledování?</div><div class="v no">Žádné</div></div>
+    </div>
+
+    <h2>Stručně</h2>
+    <p>Hexabox je hlavolam, který běží celý ve vašem zařízení. Nepotřebuje účet, nic neposílá na žádný server a jediné, co si pamatuje, je váš herní postup — uložený pouze lokálně, ve vašem telefonu nebo prohlížeči.</p>
+
+    <h2>Jaká data aplikace ukládá</h2>
+    <p>Aplikace si lokálně (metodou <code class="mono">localStorage</code>, případně obdobným úložištěm zařízení) ukládá:</p>
+    <ul>
+      <li>postup v kampani — vyřešené úrovně, počet hvězd, počet tahů,</li>
+      <li>herní měnu a vlastněné/aktivní vzhledy (skiny),</li>
+      <li>nastavení (zvuk, vibrace, omezení animací),</li>
+      <li>nejlepší výsledek v režimu Endless a denní herní řadu (streak).</li>
+    </ul>
+    <p>Tato data nikdy neopouští vaše zařízení — aplikace nemá žádný vlastní server, na který by je odesílala. Smazáním dat aplikace (nebo tlačítkem „Resetovat postup hry“ v Nastavení) tato data trvale zmizí.</p>
+
+    <h2>Co aplikace nesbírá</h2>
+    <p>Hexabox nesbírá jméno, e-mail, polohu, kontakty, fotografie ani žádný jiný osobní identifikátor. Aplikace nepřistupuje ke kameře ani mikrofonu a neobsahuje žádnou analytickou ani sledovací knihovnu třetí strany.</p>
+
+    <h2>Reklamy</h2>
+    <p>Aplikace <b>nezobrazuje žádné reklamy</b> a neobsahuje žádnou reklamní knihovnu — v instalačním balíčku není přítomen AdMob ani jiná reklamní sada SDK. Aplikace proto nečte reklamní identifikátor zařízení (Advertising ID) ani jiný identifikátor pro cílení.</p>
+    <p>Pokud by některá budoucí verze reklamy obsahovala, budou tyto zásady předem aktualizovány s popisem, jaká data se v takovém případě zpracovávají.</p>
+
+    <h2>Oprávnění (Android)</h2>
+    <div class="perm">
+      <code>android.permission.INTERNET</code>
+      <p>Jediné oprávnění, které aplikace vyžaduje. Používá se k načtení webových písem při spuštění. Žádná herní data se po internetu neodesílají.</p>
+    </div>
+    <p>Aplikace nevyžaduje přístup k poloze, kontaktům, úložišti, kameře ani mikrofonu.</p>
+
+    <h2>Děti</h2>
+    <p>Hexabox neobsahuje nevhodný obsah, online chat ani interakci s jinými hráči a je vhodný pro všechny věkové kategorie. Vzhledem k tomu, že aplikace nesbírá žádné osobní údaje, nepředstavuje zvláštní riziko pro soukromí dětí.</p>
+
+    <h2>Změny těchto zásad</h2>
+    <p>Pokud se tyto zásady změní, aktualizujeme datum platnosti v záhlaví této stránky.</p>
+
+    <h2>Kontakt</h2>
+    <p>Dotazy k těmto zásadám: <a class="mono" href="mailto:hrabto1@gmail.com">hrabto1@gmail.com</a></p>
+  </section>
+
+  <section id="en" hidden>
+    <h1 class="doctitle">Privacy Policy</h1>
+    <p class="meta">Effective <b class="mono">2026-11-25</b> &middot; the <b>Hexabox</b> app (web and Android/iOS)</p>
+
+    <div class="fact-grid">
+      <div class="fact"><div class="k">Collects personal data?</div><div class="v no">No</div></div>
+      <div class="fact"><div class="k">Requires an account?</div><div class="v no">No</div></div>
+      <div class="fact"><div class="k">Sends data to a server?</div><div class="v no">No</div></div>
+      <div class="fact"><div class="k">Ads / tracking?</div><div class="v no">None</div></div>
+    </div>
+
+    <h2>Summary</h2>
+    <p>Hexabox is a puzzle game that runs entirely on your device. It needs no account, sends nothing to any server, and the only thing it remembers is your game progress — stored locally, on your phone or in your browser.</p>
+
+    <h2>What the app stores</h2>
+    <p>The app stores the following locally (via <code class="mono">localStorage</code> or an equivalent on-device store):</p>
+    <ul>
+      <li>campaign progress — levels solved, star counts, move counts,</li>
+      <li>in-game currency and owned/active cosmetic skins,</li>
+      <li>settings (sound, haptics, reduced-motion),</li>
+      <li>your Endless-mode best run and daily play streak.</li>
+    </ul>
+    <p>This data never leaves your device — the app has no server of its own to send it to. Clearing the app's data (or the "Reset progress" button in Settings) permanently deletes it.</p>
+
+    <h2>What the app does not collect</h2>
+    <p>Hexabox does not collect your name, email, location, contacts, photos, or any other personal identifier. It does not access the camera or microphone, and contains no third-party analytics or tracking library.</p>
+
+    <h2>Advertising</h2>
+    <p>The app <b>shows no ads</b> and contains no advertising library — neither AdMob nor any other ad SDK is present in the shipped package. The app therefore does not read the device Advertising ID or any other identifier used for targeting.</p>
+    <p>Should a future version include ads, this policy will be updated in advance to describe what is processed at that point.</p>
+
+    <h2>Permissions (Android)</h2>
+    <div class="perm">
+      <code>android.permission.INTERNET</code>
+      <p>The only permission the app requests. It is used to load web fonts at startup. No game data is sent over the internet.</p>
+    </div>
+    <p>The app does not request location, contacts, storage, camera, or microphone access.</p>
+
+    <h2>Children</h2>
+    <p>Hexabox contains no mature content, online chat, or interaction with other players, and is suitable for all ages. Since the app collects no personal data, it poses no particular privacy risk to children.</p>
+
+    <h2>Changes to this policy</h2>
+    <p>If this policy changes, the effective date at the top of this page will be updated.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about this policy: <a class="mono" href="mailto:hrabto1@gmail.com">hrabto1@gmail.com</a></p>
+  </section>
+
+  <footer>Hexabox &middot; hexagonal puzzle game</footer>
+</div>
+
+<script>
+(function(){
+  var tabCs = document.getElementById('tab-cs'), tabEn = document.getElementById('tab-en');
+  var secCs = document.getElementById('cs'), secEn = document.getElementById('en');
+  function show(lang){
+    var isCs = lang === 'cs';
+    secCs.hidden = !isCs; secEn.hidden = isCs;
+    tabCs.setAttribute('aria-selected', String(isCs));
+    tabEn.setAttribute('aria-selected', String(!isCs));
+  }
+  tabCs.addEventListener('click', function(){ show('cs'); });
+  tabEn.addEventListener('click', function(){ show('en'); });
+})();
+</script>
+
+</body>
+</html>
