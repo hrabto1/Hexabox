@@ -53,7 +53,10 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
+      # v3 se snaží nainstalovat zastaralý balíček "tools", který Google ze svého
+      # SDK repozitáře odstranil (sdkmanager pak končí chybou ještě před buildem,
+      # viz android-actions/setup-android#537) — v4.0.2+ to opravuje.
+      - uses: android-actions/setup-android@v4.0.4
 
       - name: Nainstalovat závislosti a zasynchronizovat web → native
         run: |
